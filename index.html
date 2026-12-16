@@ -312,13 +312,13 @@ g('xc').onchange=function(){if(WB)show(parseSheet(g('xsh').value))};
 g('xm').onchange=function(){armed=false;var a=g('xa');if(a&&RES)a.textContent='Áp dụng '+RES.items.length+' sản phẩm'};
 var ra=renderAdmin;renderAdmin=function(){ra();fillCats()};fillCats();
 }
-function QSN(){return QS.replace('</head>','<style>[data-view="admin"]{display:none!important}</style></head>')}
+function QSN(){return QS}
 function QSA(){return QS.split("location.hash==='#admin'").join('true').split("if(d.del){if(!confirm('Xóa mục này?'))return;getp(d.del).splice(+d.i,1);renderAdmin();mark();}").join("if(d.del){var kk=d.del+'.'+d.i;if(window.__a!==kk){window.__a=kk;b.textContent='Chắc chắn?';setTimeout(function(){window.__a=null;renderAdmin()},3000);return}window.__a=null;getp(d.del).splice(+d.i,1);renderAdmin();mark();}").replace('</head>',function(){return '<style>.top,.tabs,#mbar{display:none!important}#xl table{width:100%;border-collapse:collapse;font-size:12px}#xl td,#xl th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script></head>'}).replace('<div id="admin"></div>',function(){return XLCARD+'<div id="admin"></div>'}).replace('</body>',function(){return '<script>('+xlInit.toString()+')()<\/script></body>'})}
 V['quan-tri']=function(){if(!isAdmin)return adminMenu();var tb='<div class="chips" style="position:static">'+[['menu','Menu & nhóm'],['quote','Báo giá & bảng giá']].map(function(t){return '<button data-a="at" data-i="'+t[0]+'"'+(AT==t[0]?' style="border-color:var(--gold)"':'')+'>'+t[1]+'</button>'}).join('')+'</div>';
 if(AT=='quote')return '<div class="bar"><a href="#">‹ Quay lại</a><b>Quản trị</b></div>'+tb+'<iframe id="qa" class="qf" title="Quản lý báo giá" style="height:calc(100vh - 104px);height:calc(100dvh - 104px)"></iframe>';
 return adminMenu().replace('<div class="pad">',tb+'<div class="pad">')};
 /* ---------- ROUTER ---------- */
-function route(){var h=location.hash.replace('#',''),id=h.indexOf('m-')==0?h.slice(2):'',i=id&&find(id);if(h=='quan-tri'){A.className=isAdmin&&AT=='quote'?'app qv':'app';A.innerHTML=V['quan-tri']();window.scrollTo(0,0);if(isAdmin&&AT=='quote'&&$('#qa'))$('#qa').srcdoc=QSA();return}A.className=id=='bao-gia'?'app qv':'app';
+function route(){var h=location.hash.replace('#',''),id=h.indexOf('m-')==0?h.slice(2):'',i=id&&find(id);if(h=='quan-tri'||h=='quan-tri-bao-gia'){if(h!='quan-tri')AT='quote';A.className=isAdmin&&AT=='quote'?'app qv':'app';A.innerHTML=V['quan-tri']();window.scrollTo(0,0);if(isAdmin&&AT=='quote'&&$('#qa'))$('#qa').srcdoc=QSA();return}A.className=id=='bao-gia'?'app qv':'app';
 if(!i){home();return}
 A.innerHTML=V[id]?V[id]():soon(i);window.scrollTo(0,0);
 if(id=='bao-gia')$('#qf').srcdoc=QSN();if(id=='khach-hang')khInit();if(id=='cham-cong')ccInit();

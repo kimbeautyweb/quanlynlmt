@@ -254,64 +254,92 @@ var f=ED&&(ED=='new'?['','kd','','','file',1,[],'note','',0]:find(ED)),bi=f&&ED!
 if(f)form='<form class="box" data-f="item"><b>'+(ED=='new'?'Thêm mục mới':'Sửa mục')+'</b><input type="hidden" name="id" value="'+e(f[0])+'"><div class="two"><label>Tên mục<input name="n" required value="'+e(f[2])+'"></label><label>Mô tả ngắn<input name="s" value="'+e(f[3])+'"></label><label>Nhóm<select name="g">'+Object.keys(G).map(function(k){return '<option value="'+k+'"'+(k==f[1]?' selected':'')+'>'+G[k][0]+'</option>'}).join('')+'</select></label><label>Biểu tượng<select name="ic">'+Object.keys(IC).map(function(k){return '<option'+(k==f[4]?' selected':'')+'>'+k+'</option>'}).join('')+'</select></label></div>'+(bi?'<p class="mut">Đây là mục có sẵn chức năng, chỉ sửa được tên, nhóm, biểu tượng.</p>':'<label>Loại<select name="ty"><option value="note"'+(f[7]!='link'?' selected':'')+'>Trang nội dung (chữ)</option><option value="link"'+(f[7]=='link'?' selected':'')+'>Liên kết ngoài (https)</option></select></label><label>Đường dẫn (nếu là liên kết)<input name="u" type="url" placeholder="https://" value="'+e(f[8]||'')+'"></label><label>Nội dung hoặc gợi ý (mỗi dòng một ý)<textarea name="pl" rows="5">'+e((f[6]||[]).join('\n'))+'</textarea></label>')+'<button class="btn p" type="submit">Lưu</button> <button class="btn" type="button" data-a="cancel">Huỷ</button></form>';
 var rows=IT.map(function(i){return '<div class="row"><div><b>'+e(i[2])+'</b><br><small>'+GN(i[1])+(V[i[0]]?' · có sẵn':i[7]=='link'?' · liên kết':i[7]=='note'?' · trang nội dung':' · sắp có')+(i[9]?' · <span class="od">đang ẩn</span>':'')+'</small></div><div class="acts"><span><button data-a="up" data-i="'+i[0]+'" aria-label="Lên">↑</button><button data-a="dn" data-i="'+i[0]+'" aria-label="Xuống">↓</button></span><button data-a="ed" data-i="'+i[0]+'">Sửa</button><button data-a="hd" data-i="'+i[0]+'">'+(i[9]?'Hiện':'Ẩn')+'</button><button data-a="rm" data-i="'+i[0]+'">'+(ARM=='rm'+i[0]?'Xác nhận xoá?':'Xoá')+'</button></div></div>'}).join('');
 return P('Quản trị','<div class="box"><b>'+(cloud=='shared'?'Bạn là quản trị viên':'Chế độ máy này')+'</b><p class="mut" style="margin:4px 0 0">'+(cloud=='shared'?'Thay đổi áp dụng cho mọi người dùng app.':'Chưa nối được dữ liệu chung, thay đổi chỉ lưu trên máy này.')+'</p></div>'+form+(f?'':'<button class="btn p" data-a="add">+ Thêm mục</button> <button class="btn" data-a="reset">'+(ARM=='reset'?'Xác nhận khôi phục?':'Khôi phục mặc định')+'</button>')+'<div class="box" style="margin-top:14px">'+rows+'</div>'+(f?'':adminGroups()+adminXfer()))}
-var XLCARD='<section class="card" id="xl"><h2>Nhập sản phẩm từ Excel</h2><div class="grid"><div><label class="l">Nhóm vật tư</label><select id="xc" class="fld"></select></div><div><label class="l">Cách nhập</label><select id="xm" class="fld"><option value="m">Thêm mới, trùng tên thì cập nhật giá</option><option value="r">Thay thế toàn bộ nhóm</option></select></div></div><div style="margin:10px 0"><input type="file" id="xf" accept=".xlsx,.xls,.csv"></div><div id="xsw" hidden><label class="l">Trang tính (sheet)</label><select id="xsh" class="fld"></select></div><div id="xp"></div><p class="note">Hệ thống tự nhận cột theo tiêu đề: <b>Tên sản phẩm</b>, <b>Giá</b>, <b>Công suất</b> (nhóm có tính công suất), và tuỳ chọn <b>Pha</b>, <b>Kiểu hệ</b> (hòa lưới/hybrid), <b>Điện áp</b> (thấp/cao). Các cột khác bị bỏ qua.</p></section>';
+var XLCARD='<section class="card" id="xl"><h2>Nhập sản phẩm từ Excel</h2><div class="grid"><div><label class="l">Nhóm vật tư</label><select id="xc" class="fld"></select></div><div><label class="l">Cách nhập</label><select id="xm" class="fld"><option value="m">Thêm mới, trùng tên thì cập nhật giá</option><option value="r">Thay thế toàn bộ các nhóm có trong file</option></select></div></div><div style="margin:10px 0"><input type="file" id="xf" accept=".xlsx,.xls,.csv"></div><div id="xsw" hidden><label class="l">Trang tính (sheet)</label><select id="xsh" class="fld"></select></div><div id="xp"></div><p class="note">Chọn <b>Tự động</b> để hệ thống đọc cả file và tự chia danh mục theo các dòng tên danh mục (ví dụ “I. TẤM PIN”, “II. BIẾN TẦN”, “III. PIN LƯU TRỮ”); danh mục chưa có sẽ được tạo mới. Cột tự nhận theo tiêu đề: <b>Tên SP, Mã SP, Hãng, Loại SP, Công suất, Giá nhập (hoặc Giá)</b> và <b>Thông tin kỹ thuật</b> (dùng để nhận dạng pha, hybrid/hòa lưới, áp cao/thấp). Ô trống thì bỏ qua, cột khác (ví dụ Đối tác PP) không được dùng.</p></section>';
 function xlInit(){
 var g=function(i){return document.getElementById(i)};
 var NF=function(s){return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ').trim()};
-var HD={n:[/^ten san pham$/,/^ten sp$/,/^ten hang$/,/ten san pham/,/^ten$/,/san pham/,/model/,/name/,/^ten /],p:[/gia goc/,/don gia/,/gia ban/,/gia nhap/,/^gia$/,/gia/,/price/],w:[/cong suat/,/^w$/,/^wp$/,/watt/],ph:[/^so pha$/,/^pha$/,/pha/,/phase/],g:[/kieu he/,/loai he/,/he thong/,/loai bien tan/,/^loai$/,/hybrid/],v:[/dien ap/,/^ap$/,/voltage/]};
-var LB={n:'Tên sản phẩm',p:'Giá',w:'Công suất',ph:'Pha',g:'Kiểu hệ',v:'Điện áp'};
+var HD={s:[/^stt$/,/^so tt$/,/^tt$/],t:[/^loai sp$/,/loai san pham/,/^loai$/,/^phan loai$/],m:[/^ma sp$/,/ma san pham/,/^ma hang$/,/^ma$/,/^model$/,/^sku$/,/part number/],b:[/^hang$/,/^hang sx$/,/thuong hieu/,/^brand$/,/nha san xuat/],n:[/^ten san pham$/,/^ten sp$/,/^ten hang$/,/ten san pham/,/^ten$/,/san pham/,/name/,/^ten /],p:[/gia nhap/,/gia goc/,/don gia/,/gia ban/,/^gia$/,/gia/,/price/],w:[/cong suat/,/^w$/,/^wp$/,/^kw$/,/watt/],x:[/thong tin ky thuat/,/thong so/,/ky thuat/,/mo ta/,/specification/],ph:[/^so pha$/,/^pha$/,/phase/],g:[/kieu he/,/loai he/,/he thong/,/loai bien tan/,/hybrid/],v:[/dien ap/,/^ap$/,/voltage/]};
+var ORD=['s','t','m','b','n','p','w','x','ph','g','v'];
+var LB={s:'STT',t:'Loại SP',m:'Mã SP',b:'Hãng',n:'Tên SP',p:'Giá',w:'Công suất',x:'Thông tin kỹ thuật',ph:'Pha',g:'Kiểu hệ',v:'Điện áp'};
+var SY=[['bat',/luu tru|battery|ac quy/],['inv',/bien tan|inverter/],['panel',/tam pin|pin mat troi|solar panel|panel/]];
 var WB=null,RES=null,armed=false;
 function err(t){g('xp').innerHTML='<p class="note" style="color:var(--bad)">'+esc(t)+'</p>'}
-function detect(row){var nr=row.map(NF),used={},m={};['n','p','w','ph','g','v'].forEach(function(f){for(var k=0;k<HD[f].length;k++){for(var c=0;c<nr.length;c++){if(!used[c]&&nr[c]&&HD[f][k].test(nr[c])){m[f]=c;used[c]=1;return}}}});return m}
+function detect(row){var nr=row.map(NF),used={},m={};ORD.forEach(function(f){for(var k=0;k<HD[f].length;k++){for(var c=0;c<nr.length;c++){if(!used[c]&&nr[c]&&HD[f][k].test(nr[c])){m[f]=c;used[c]=1;return}}}});return m}
 function num(v){if(typeof v=='number')return v;var s=String(v==null?'':v).trim();if(!s)return NaN;var t=/^([0-9]+([.,][0-9]+)?)[ ]*tr/i.exec(s);if(t)return parseFloat(t[1].replace(',','.'))*1e6;if(/^[0-9]+[.,][0-9]{1,2}$/.test(s))return parseFloat(s.replace(',','.'));var d=s.replace(/[^0-9]/g,'');return d?+d:NaN}
+function wv(v){if(typeof v=='number')return Math.round(v);var t=String(v==null?'':v).trim().toLowerCase(),m=/[0-9]+([.,][0-9]+)?/.exec(t);if(!m)return 0;var x=parseFloat(m[0].replace(',','.'));if(/k[ ]*w/.test(t))x=x*1000;return Math.round(x)}
 function kwv(v){if(typeof v=='number')return v;var t=String(v==null?'':v).trim().toLowerCase(),m=/[0-9]+([.,][0-9]+)?/.exec(t);if(!m)return 0;var x=parseFloat(m[0].replace(',','.'));if(/[0-9][ ]*w/.test(t)&&!/k[ ]*w/.test(t))x=x/1000;return x}
 function cell(k,v){var x=NF(v);
 if(k=='ph')return /(^| )(3|ba)( |p|$)/.test(x)?'3':/(^| )(1|mot)( |p|$)/.test(x)?'1':'';
 if(k=='g')return /hybrid|luu tru/.test(x)||x=='h'?'h':/hoa luoi|grid/.test(x)||x=='g'?'g':'';
 return /cao|high|hv/.test(x)||x=='h'?'h':/thap|low|lv/.test(x)||x=='l'?'l':''}
+function tph(x){return /(^| )(3|ba) ?(pha|phase|p)( |$)/.test(x)?'3':/(^| )(1|mot) ?(pha|phase|p)( |$)/.test(x)?'1':''}
+function tg(x){return /hybrid|luu tru/.test(x)?'h':/hoa luoi|on grid|ongrid/.test(x)?'g':''}
+function tv(x){return /high voltage|cao ap|(^| )hv( |$)/.test(x)?'h':/low voltage|thap ap|(^| )lv( |$)/.test(x)?'l':''}
+function role(c){if(c.watt)return 'panel';var x=NF(c.title||'');if(c.id=='inv'||/bien tan|inverter/.test(x))return 'inv';if(c.id=='bat'||/luu tru|battery/.test(x))return 'bat';return 'other'}
+function guess(title){var x=NF(title),i,k;for(k=0;k<SY.length;k++){if(SY[k][1].test(x)){for(i=0;i<CFG.cats.length;i++)if(CFG.cats[i].id==SY[k][0])return i}}
+for(i=0;i<CFG.cats.length;i++)if(NF(CFG.cats[i].title)==x)return i;return -1}
+function clean(n){var t=n.replace(/^[IVXLCivxlc0-9]+[.)][ ]*/,'').trim();if(t==t.toUpperCase()&&t!==t.toLowerCase()){t=t.toLowerCase();t=t.charAt(0).toUpperCase()+t.slice(1)}return t}
+function build(r,c){var rl=role(c),it={n:'',p:r.p,w:0,kw:0,ph:'',g:'',v:''},nn=NF(r.n),base=r.n,hasM=r.m&&nn.indexOf(NF(r.m))>=0,hasB=!r.b||nn.indexOf(NF(r.b))>=0,txt=NF([r.t,r.x,r.n,r.m].join(' ')),src=r.n+' '+r.m+' '+r.x;
+if(r.m&&!hasM)base=(r.b&&hasB)?r.n+' '+r.m:r.b?r.b+' '+r.m:(r.n?r.n+' '+r.m:r.m);else if(!hasB)base=r.b+' '+r.n;
+it.nb=base.replace(/[ ]+/g,' ').trim();
+if(rl=='panel'){it.w=wv(r.w);if(!it.w){var q1=/([0-9]{3,4})[ ]*wp?/i.exec(src);if(q1)it.w=+q1[1]}if(it.w&&!/[0-9][ ]*wp?( |$)/i.test(base))base+=' '+it.w+'W'}
+if(rl=='inv'||c.kwc){it.kw=kwv(r.w);if(!it.kw){var q2=/([0-9]+([.,][0-9]+)?)[ ]*kw/i.exec(src);if(q2)it.kw=parseFloat(q2[1].replace(',','.'))}if(rl=='inv'&&it.kw&&!/[0-9][ ]*kw/i.test(base))base+=' '+it.kw+'kW'}
+if(rl=='inv'){it.ph=(r.ph?cell('ph',r.ph):'')||tph(txt);it.g=(r.g?cell('g',r.g):'')||tg(txt)}
+if(rl=='bat')it.v=(r.v?cell('v',r.v):'')||tv(txt);
+it.n=base.replace(/[ ]+/g,' ').trim();return it}
 function parseSheet(name){var rows=XLSX.utils.sheet_to_json(WB.Sheets[name],{header:1,raw:true,defval:''}),hi=-1,map=null;
 for(var r=0;r<Math.min(rows.length,15);r++){var m=detect(rows[r]);if(m.n!=null&&m.p!=null){hi=r;map=m;break}}
 if(hi<0)return null;
-var cat=CFG.cats[+g('xc').value]||{},items=[],seen={},skipped=0;
-if(!cat.watt&&!cat.kwc)delete map.w;
-for(var r2=hi+1;r2<rows.length;r2++){var row=rows[r2],n=String(row[map.n]==null?'':row[map.n]).trim();
-if(!n){if(row.join('').trim())skipped++;continue}
-var p=num(row[map.p]);if(!(p>=0)){skipped++;continue}
-var it={n:n,p:Math.round(p),w:0,kw:0,ph:'',g:'',v:''};
-if(map.w!=null){if(cat.watt)it.w=Math.round(num(row[map.w]))||0;else it.kw=kwv(row[map.w])}
-if(!cat.watt&&cat.kwc&&!it.kw){var mk2=/([0-9]+([.,][0-9]+)?)[ ]*kW/i.exec(n);if(mk2)it.kw=parseFloat(mk2[1].replace(',','.'))}
-if(cat.watt&&!it.w){var mm=/([0-9]{3,4})[ ]*W/i.exec(n);if(mm)it.w=+mm[1]}
-['ph','g','v'].forEach(function(k){if(map[k]!=null)it[k]=cell(k,row[map[k]])});
-var key=NF(n);if(seen[key]!=null)items[seen[key]]=it;else{seen[key]=items.length;items.push(it)}}
+var sel=g('xc').value,auto=sel=='auto',gs=[],cur=null,skipped=0,noCat=0;
+function open(title,ci){var f=gs.filter(function(x){return ci>=0?x.ci==ci:x.ci<0&&NF(x.title)==NF(title)})[0];if(!f){f={title:title,ci:ci,rows:[]};gs.push(f)}return f}
+if(!auto)cur=open(CFG.cats[+sel].title,+sel);else{var gi=guess(name);if(gi>=0)cur=open(CFG.cats[gi].title,gi)}
+for(var r2=hi+1;r2<rows.length;r2++){var row=rows[r2];
+var get=function(k){return map[k]!=null?row[map[k]]:''},st=function(k){var v=get(k);return String(v==null?'':v).trim()};
+var n=st('n'),mo=st('m'),b=st('b'),pw=st('w'),t=st('t'),x=st('x'),pr=num(get('p')),hp=pr>=0;
+if(!n&&!mo&&!b&&!pw&&!t&&!x&&!hp)continue;
+if(n&&!hp&&!mo&&!b&&!pw&&!t&&!x){var rom=/^[IVXLC]+[.)]?$/i.test(st('s')),up=n===n.toUpperCase()&&n!==n.toLowerCase(),g2=guess(n);
+if(rom||up||g2>=0){if(auto){cur=open(g2>=0?CFG.cats[g2].title:clean(n),g2)}continue}}
+if(!n&&!mo){skipped++;continue}
+if(!hp){skipped++;continue}
+if(!cur){noCat++;continue}
+cur.rows.push({n:n,m:mo,b:b,w:get('w'),t:t,x:x,p:Math.round(pr),ph:st('ph'),g:st('g'),v:st('v')})}
+gs=gs.filter(function(z){return z.rows.length});
 var head=rows[hi],used={};Object.keys(map).forEach(function(k){used[map[k]]=k});
 var ign=[];head.forEach(function(h,c){if(String(h).trim()&&!used[c])ign.push(String(h).trim())});
-return {sheet:name,hi:hi,map:map,head:head,items:items,skipped:skipped,ign:ign}}
+return {sheet:name,hi:hi,map:map,head:head,groups:gs,skipped:skipped,noCat:noCat,ign:ign}}
 function show(res){RES=res;armed=false;var el=g('xp');
-if(!res){err('Không tìm thấy cột Tên sản phẩm và Giá trong 15 dòng đầu của sheet này. Kiểm tra lại dòng tiêu đề.');return}
-var cat=CFG.cats[+g('xc').value]||{};
+if(!res){err('Không tìm thấy cột Tên SP và Giá trong 15 dòng đầu của sheet này. Kiểm tra lại dòng tiêu đề.');return}
+var tot=0,gh='';
+res.groups.forEach(function(gp){var c=gp.ci>=0?CFG.cats[gp.ci]:{title:gp.title,watt:0,kwc:0};gp.items=gp.rows.map(function(r){return build(r,c)});tot+=gp.items.length;
+gh+='<p style="margin:10px 0 4px"><b>'+esc(c.title)+'</b> <span class="note">'+(gp.ci>=0?'(nhóm có sẵn)':'(nhóm mới, sẽ được tạo)')+' · '+gp.items.length+' sản phẩm</span></p><div style="overflow-x:auto"><table><tr><th>Tên</th><th>Giá</th><th>Thông số</th></tr>'+gp.items.slice(0,3).map(function(it){var sp=[it.w?it.w+' W':'',it.kw?it.kw+' kW':'',it.ph?it.ph+' pha':'',it.g=='h'?'Hybrid':it.g=='g'?'Hòa lưới':'',it.v=='h'?'Áp cao':it.v=='l'?'Áp thấp':''].filter(Boolean).join(' · ');return '<tr><td>'+esc(it.n)+'</td><td>'+dots(it.p)+'</td><td>'+esc(sp)+'</td></tr>'}).join('')+'</table></div>'});
+res.total=tot;
 var mp=Object.keys(res.map).map(function(k){return LB[k]+' ← “'+esc(String(res.head[res.map[k]]).trim())+'”'}).join(' · ');
-var rows=res.items.slice(0,5).map(function(it){return '<tr><td>'+esc(it.n)+'</td><td>'+dots(it.p)+'</td>'+(cat.watt?'<td>'+(it.w||'')+'</td>':cat.kwc?'<td>'+(it.kw||'')+'</td>':'')+'</tr>'}).join('');
-el.innerHTML='<p class="note">Sheet “'+esc(res.sheet)+'”, tiêu đề ở dòng '+(res.hi+1)+'.<br>Đã nhận: '+mp+'<br>'+(res.ign.length?'Bỏ qua: '+esc(res.ign.join(', ')):'Không có cột nào bị bỏ qua')+'</p><div style="overflow-x:auto"><table><tr><th>Tên</th><th>Giá</th>'+(cat.watt?'<th>W</th>':cat.kwc?'<th>kW</th>':'')+'</tr>'+rows+'</table></div><p class="note">'+res.items.length+' sản phẩm hợp lệ'+(res.skipped?', '+res.skipped+' dòng bị bỏ (thiếu tên hoặc giá)':'')+(res.items.length>5?'. Đang xem trước 5 dòng đầu.':'.')+'</p><button class="btn go" id="xa" type="button">Áp dụng '+res.items.length+' sản phẩm</button>';
+var info='<p class="note">Sheet “'+esc(res.sheet)+'”, tiêu đề ở dòng '+(res.hi+1)+'.<br>Đã nhận: '+mp+'<br>'+(res.ign.length?'Bỏ qua: '+esc(res.ign.join(', ')):'Không có cột nào bị bỏ qua')+'</p>';
+if(!tot){el.innerHTML=info;err(res.noCat?'Không thấy dòng tên danh mục (ví dụ “I. TẤM PIN”) trong file. Hãy chọn một nhóm vật tư cụ thể ở ô trên rồi thử lại.':'Không có dòng sản phẩm hợp lệ (cần có tên và giá).');el.insertAdjacentHTML('afterbegin',info);return}
+el.innerHTML=info+gh+'<p class="note">Tổng '+tot+' sản phẩm'+(res.skipped?', '+res.skipped+' dòng bị bỏ (thiếu tên hoặc giá)':'')+(res.noCat?', '+res.noCat+' dòng chưa có danh mục':'')+'. Mỗi nhóm xem trước 3 dòng đầu.</p><button class="btn go" id="xa" type="button">Áp dụng '+tot+' sản phẩm</button>';
 g('xa').onclick=apply}
-function apply(){var c=CFG.cats[+g('xc').value];if(!c||!RES||!RES.items.length)return;var rep=g('xm').value=='r',a=g('xa');
-if(rep&&!armed){armed=true;a.textContent='Chắc chắn thay thế toàn bộ “'+c.title+'”?';return}
-armed=false;
-var mk=function(it){return {n:it.n,p:it.p,ph:it.ph||'',g:it.g||'',v:it.v||'',w:c.watt?(it.w||0):0,kw:c.kwc?(it.kw||0):0}};
-var add=0,upd=0;
-if(rep){c.items=RES.items.map(mk);add=c.items.length}
-else RES.items.forEach(function(it){var f=c.items.filter(function(o){return NF(o.n)==NF(it.n)})[0];
-if(f){f.p=it.p;if(c.watt&&it.w)f.w=it.w;if(c.kwc&&it.kw)f.kw=it.kw;['ph','g','v'].forEach(function(k){if(RES.map[k]!=null&&it[k])f[k]=it[k]});upd++}else{c.items.push(mk(it));add++}});
+function apply(){if(!RES||!RES.total)return;var rep=g('xm').value=='r',a=g('xa');
+if(rep&&!armed){armed=true;a.textContent='Chắc chắn thay thế '+RES.groups.length+' nhóm?';return}
+armed=false;var out=[],nw=0;
+RES.groups.forEach(function(gp){var c=gp.ci>=0?CFG.cats[gp.ci]:null,add=0,upd=0;
+if(!c){c=TPL.cats();c.id='c'+Date.now()+nw;c.title=gp.title;c.kwc=0;CFG.cats.push(c);nw++}
+var its=gp.rows.map(function(r){return build(r,c)});
+var mk=function(it){return {n:it.n,p:it.p,ph:it.ph,g:it.g,v:it.v,w:c.watt?it.w:0,kw:c.kwc?it.kw:0}};
+if(rep){c.items=its.map(mk);add=its.length}
+else its.forEach(function(it){var f=c.items.filter(function(o){var k=NF(o.n);return k==NF(it.n)||k==NF(it.nb)})[0];
+if(f){f.p=it.p;if(c.watt&&it.w)f.w=it.w;if(c.kwc&&it.kw)f.kw=it.kw;['ph','g','v'].forEach(function(k){if(it[k])f[k]=it[k]});upd++}else{c.items.push(mk(it));add++}});
+out.push(esc(c.title)+': thêm '+add+(rep?'':', cập nhật '+upd)+(gp.ci<0?' (nhóm mới)':''))});
 renderAdmin();mark();g('xf').value='';WB=null;
-g('xp').innerHTML='<p class="note" style="color:var(--green)">Đã nhập vào “'+esc(c.title)+'”: thêm '+add+(rep?'':', cập nhật giá '+upd)+'. Bấm “Lưu thay đổi” ở cuối trang để áp dụng cho mọi người.</p>'}
-function fillCats(){var s=g('xc');if(!s)return;var v=s.value;s.innerHTML=CFG.cats.map(function(c,i){return '<option value="'+i+'">'+esc(c.title)+'</option>'}).join('');if(v&&s.options[+v])s.value=v}
+g('xp').innerHTML='<p class="note" style="color:var(--green)">Đã nhập xong.<br>'+out.join('<br>')+'<br>Bấm “Lưu thay đổi” ở cuối trang để áp dụng cho mọi người.</p>'}
+function fillCats(){var s=g('xc');if(!s)return;var v=s.value||'auto';s.innerHTML='<option value="auto">Tự động theo file (chia danh mục)</option>'+CFG.cats.map(function(c,i){return '<option value="'+i+'">'+esc(c.title)+'</option>'}).join('');s.value=(v=='auto'||s.options[+v+1])?v:'auto'}
 function fillSheets(){var names=WB.SheetNames,sh=g('xsh'),best=null,res=null;sh.innerHTML=names.map(function(n){return '<option>'+esc(n)+'</option>'}).join('');
-for(var i=0;i<names.length&&!res;i++){var x=parseSheet(names[i]);if(x){res=x;best=names[i]}}
+for(var i=0;i<names.length&&!res;i++){var x=parseSheet(names[i]);if(x&&x.groups.length){res=x;best=names[i]}}
 if(best)sh.value=best;g('xsw').hidden=names.length<2;show(res||parseSheet(names[0]))}
 g('xf').onchange=function(){var f=this.files[0];if(!f)return;if(typeof XLSX=='undefined'){err('Chưa tải được thư viện đọc Excel (cần có Internet).');return}
 var r=new FileReader();r.onload=function(){try{WB=XLSX.read(new Uint8Array(r.result),{type:'array',codepage:65001});fillSheets()}catch(e){err('Không đọc được file: '+(e.message||e))}};r.readAsArrayBuffer(f)};
 g('xsh').onchange=function(){show(parseSheet(this.value))};
 g('xc').onchange=function(){if(WB)show(parseSheet(g('xsh').value))};
-g('xm').onchange=function(){armed=false;var a=g('xa');if(a&&RES)a.textContent='Áp dụng '+RES.items.length+' sản phẩm'};
+g('xm').onchange=function(){armed=false;var a=g('xa');if(a&&RES)a.textContent='Áp dụng '+RES.total+' sản phẩm'};
 var ra=renderAdmin;renderAdmin=function(){ra();fillCats()};fillCats();
 }
 function QSN(){return QS.replace('</head>',function(){return '<style>#xl table{width:100%;border-collapse:collapse;font-size:12px}#xl td,#xl th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script></head>'}).replace('<div id="admin"></div>',function(){return XLCARD+'<div id="admin"></div>'}).replace('</body>',function(){return '<script>('+xlInit.toString()+')()<\/script></body>'})}

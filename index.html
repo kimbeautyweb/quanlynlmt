@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a1510"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AE Solar">
+<script>if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 <title>Cổng làm việc – AE Solar</title>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -101,7 +103,7 @@ var getPins=function(){return S.get('pins',DEF).filter(function(id){var i=find(i
 function saveMenu(){S.set('menu',IT);S.set('groups',G);if(menuRef)menuRef.set({json:JSON.stringify(IT),gj:JSON.stringify(G),t:Date.now()}).catch(function(){toast('Không lưu được lên máy chủ')})}
 function applyMenu(j,g){var ch=false;try{if(j&&j!=JSON.stringify(IT)){var m=JSON.parse(j);if(Array.isArray(m)){IT=m;S.set('menu',m);ch=true}}if(g){var o=cleanG(JSON.parse(g));if(Object.keys(o).length&&JSON.stringify(o)!=JSON.stringify(G)){G=o;S.set('groups',o);ch=true}}}catch(x){}if(ch&&location.hash!='#quan-tri')route()}
 (async function(){var c=window.claude,db=null,u=null;try{if(c&&c.use){db=await c.use('db');u=await c.use('user')}}catch(x){}
-if(!db||!u){cloud='local';isAdmin=true;route();return}
+if(!db||!u){cloud='local';isAdmin=true;return}
 var ar=db.doc('config/admin');UM=u;AR=ar;
 try{var mm=await u.me();ME=String(mm.id);try{CE=!!(await u.canEdit())}catch(x){}menuRef=db.doc('config/menu');var s=await ar.get(),d=s.exists?s.data():null;
 if(!(d&&d.id)){var l=await ar.acquire({holder:ME,ttlMs:5000});if(l.acquired){var s2=await ar.get(),d2=s2.exists?s2.data():null;if(!(d2&&d2.id))await ar.set({id:ME,t:Date.now()})}}}catch(x){}

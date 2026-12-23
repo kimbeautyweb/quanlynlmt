@@ -6,19 +6,41 @@
 <script>
 (function(){
 firebase.initializeApp({apiKey:"AIzaSyDVPYzi30Q_2GZOjQg8K3wAmPpWWgJiMa8",authDomain:"nangluongmattroi-bac66.firebaseapp.com",projectId:"nangluongmattroi-bac66",storageBucket:"nangluongmattroi-bac66.firebasestorage.app",messagingSenderId:"616068179295",appId:"1:616068179295:web:52581344801a42f69502ea"});
-var au=firebase.auth(),fs=firebase.firestore(),me=null,admin=false,done,ready=new Promise(function(r){done=r}),CH=300000;
+var cfg=firebase.app().options,au=firebase.auth(),fs=firebase.firestore(),me=null,admin=false,done,ready=new Promise(function(r){done=r}),CH=300000;
 function gate(msg,btn,fn){var g=document.getElementById('gate');if(!document.body){document.addEventListener('DOMContentLoaded',function(){gate(msg,btn,fn)});return}
  if(!g){g=document.createElement('div');g.id='gate';g.style.cssText='position:fixed;inset:0;z-index:99999;background:#0a1510;color:#fff;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;padding:24px;text-align:center;font:16px sans-serif';document.body.appendChild(g)}
  g.innerHTML='<p></p>';g.firstChild.textContent=msg;if(btn){var b=document.createElement('button');b.textContent=btn;b.style.cssText='padding:14px 22px;border:0;border-radius:10px;background:#f5b942;font:600 16px sans-serif';b.onclick=fn;g.appendChild(b)}}
+function mail(id){return id.trim().toLowerCase()+'@id.aesolar.app'}
+function loginForm(msg){gate(msg||'Đăng nhập để sử dụng');var g=document.getElementById('gate');if(!g)return;
+ var a=inp('ID đăng nhập'),b=inp('Mật khẩu','password');g.append(a,b,btn('Đăng nhập',function(){
+  au.signInWithEmailAndPassword(mail(a.value),b.value).catch(function(){loginForm('Sai ID hoặc mật khẩu.')})}),btn('Quản trị: đăng nhập Google',login,1))}
+function inp(ph,type){var i=document.createElement('input');i.placeholder=ph;i.type=type||'text';i.autocapitalize='none';i.style.cssText='width:100%;max-width:300px;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #ccc;font:16px sans-serif;background:#fff;color:#111';return i}
+function btn(t,fn,sub){var b=document.createElement('button');b.textContent=t;b.style.cssText='padding:12px 20px;border:0;border-radius:10px;font:600 15px sans-serif;cursor:pointer;color:#111;background:'+(sub?'#dde5e0':'#f5b942');b.onclick=fn;return b}
+function panel(){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99998;background:#0a1510;color:#fff;overflow:auto;padding:24px;display:flex;flex-direction:column;align-items:center;gap:10px;font:15px sans-serif';
+ var h=document.createElement('b');h.textContent=me.name;o.append(h,btn('Đóng',function(){o.remove()},1),btn('Đăng xuất',function(){au.signOut().then(function(){location.reload()})},1));
+ if(admin){var id=inp('ID (chữ không dấu, số)'),pw=inp('Mật khẩu (từ 6 ký tự)'),nm=inp('Tên hiển thị'),em=inp('Email (không bắt buộc)','email'),m=document.createElement('div'),list=document.createElement('div');list.style.cssText='width:100%;max-width:420px';
+  var load=async function(){var q=await fs.collection('accounts').get();list.textContent='';q.docs.forEach(function(d){var x=d.data(),r=document.createElement('div'),t=document.createElement('span');r.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #2a3a32';
+    t.textContent=x.id+' · '+x.name+(x.email?' · '+x.email:'')+(x.active?'':' (đã khoá)');
+    r.append(t,btn(x.active?'Khoá':'Mở khoá',async function(){try{await d.ref.update({active:!x.active});if(x.active)await fs.doc('users/'+d.id).delete();else await fs.doc('users/'+d.id).set({name:x.name});load()}catch(e){m.textContent='Lỗi: '+e.code}},1));list.appendChild(r)})};
+  var add=btn('Tạo tài khoản',async function(){var i=id.value.trim().toLowerCase(),n=nm.value.trim();
+   if(!/^[a-z0-9._-]{3,30}$/.test(i)||pw.value.length<6||!n){m.textContent='ID từ 3 ký tự (không dấu, không cách), mật khẩu từ 6 ký tự, cần có tên.';return}
+   add.disabled=true;var app2=firebase.apps.find(function(a){return a.name=='tao'})||firebase.initializeApp(cfg,'tao');
+   try{await app2.auth().setPersistence('none');var c=await app2.auth().createUserWithEmailAndPassword(mail(i),pw.value);
+    await fs.doc('accounts/'+c.user.uid).set({id:i,name:n,email:em.value.trim(),active:true});await fs.doc('users/'+c.user.uid).set({name:n});await app2.auth().signOut();
+    m.textContent='Đã tạo tài khoản '+i;id.value=pw.value=nm.value=em.value='';load()}
+   catch(e){m.textContent=e.code=='auth/email-already-in-use'?'ID này đã có.':'Lỗi: '+e.code}add.disabled=false});
+  o.append(id,pw,nm,em,add,m,list);load().catch(function(e){m.textContent='Lỗi: '+e.code})}
+ document.body.appendChild(o)}
 function login(){au.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){gate('Không đăng nhập được ('+e.code+'). Hãy mở trang bằng Chrome hoặc Safari.','Thử lại',login)})}
 gate('Đang kết nối…');
 au.onAuthStateChanged(async function(u){
- if(!u){gate('Đăng nhập để sử dụng','Đăng nhập bằng Google',login);return}
+ if(!u){loginForm();return}
  me={id:u.uid,name:u.displayName||u.email};
- try{await fs.doc('users/'+u.uid).set({name:me.name,email:u.email})}
- catch(e){gate(e.code=='permission-denied'?u.email+' chưa được cấp quyền.':'Lỗi kết nối: '+e.code,'Đổi tài khoản',function(){au.signOut()});return}
- try{await fs.doc('adminonly/check').get();admin=true}catch(e){admin=false}
- var g=document.getElementById('gate');if(g)g.remove();done()});
+ try{try{await fs.doc('adminonly/check').get();admin=true}catch(e){admin=false}
+  if(!admin){var ac=await fs.doc('accounts/'+u.uid).get();if(!ac.exists||!ac.data().active)throw{code:'permission-denied'};me.name=ac.data().name}
+  await fs.doc('users/'+u.uid).set({name:me.name})}
+ catch(e){gate(e.code=='permission-denied'?'Tài khoản chưa được cấp quyền hoặc đã bị khoá.':'Lỗi kết nối: '+e.code,'Đổi tài khoản',function(){au.signOut()});return}
+ var g=document.getElementById('gate');if(g)g.remove();var f=btn('👤 Tài khoản',panel,1);f.style.cssText+=';position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9000;opacity:.92;font-size:13px;padding:8px 12px';document.body.appendChild(f);done()});
 function plain(v){return JSON.parse(JSON.stringify(v))}
 // cài đặt lớn (ảnh, logo) được chia nhỏ để không vượt giới hạn 1MB mỗi tài liệu
 async function join(path,s){var d=s.exists?s.data():null;
